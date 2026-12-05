@@ -785,6 +785,17 @@
       const root = el('div', {}, el('h2', { text: 'Overview' }), el('div', { class: 'sub', text: 'As in the app\'s Admin.' }));
       root.append(el('div', { class: 'cards' }, Object.entries(d).filter(([, v]) => typeof v === 'number')
         .map(([k, v]) => el('div', { class: 'card' }, el('div', { class: 'muted', text: k.replace(/_/g, ' ') }), el('div', { class: 'n', text: String(v) })))));
+      // KidoFool for everyone (OA, 5 Dec 2026): any admin, logged; off ends every running round, past cards stay.
+      const gamesOn = await rpc('admin_games_enabled');
+      root.append(el('h3', { text: 'KidoFool for everyone' }),
+        el('div', { class: 'muted', text: gamesOn ? 'On: anyone can start a round.' : 'Off: nobody can start a round; past rounds still show.' }),
+        el('div', { class: 'actions' }, gamesOn
+          ? actBtn('Turn KidoFool off', () => runAction({ label: 'Turn KidoFool off for everyone',
+              lines: ['Every running round ends now and its waiting notifications are dropped.', 'Nobody can start a round until it is turned on again. Past rounds stay in the chats.'],
+              danger: true, after: () => route(),
+              run: async () => { const n = await rpc('admin_set_games_enabled', { p_on: false }); toast('KidoFool is off; ' + n + ' running rounds ended.'); } }))
+          : actBtn('Turn KidoFool on', () => runAction({ label: 'Turn KidoFool on for everyone', after: () => route(),
+              run: () => rpc('admin_set_games_enabled', { p_on: true }) }))));
       const b = await rpc('admin_app_builds');
       root.append(el('h3', { text: 'App versions' }), listTable(b.summary || [], { empty: 'No builds reported.' }),
         el('div', { class: 'muted', text: (b.not_reported ?? '?') + ' accounts never reported a build.' }));
