@@ -796,6 +796,16 @@
               run: async () => { const n = await rpc('admin_set_games_enabled', { p_on: false }); toast('KidoFool is off; ' + n + ' running rounds ended.'); } }))
           : actBtn('Turn KidoFool on', () => runAction({ label: 'Turn KidoFool on for everyone', after: () => route(),
               run: () => rpc('admin_set_games_enabled', { p_on: true }) }))));
+      // Doodle for everyone (OA, 5 Dec 2026): any admin, logged; off refuses new Doodles, sent ones stay.
+      const doodlesOn = await rpc('admin_doodles_enabled');
+      root.append(el('h3', { text: 'Doodle for everyone' }),
+        el('div', { class: 'muted', text: doodlesOn ? 'On: anyone can send a Doodle.' : 'Off: nobody can send a new Doodle; Doodles already sent stay.' }),
+        el('div', { class: 'actions' }, doodlesOn
+          ? actBtn('Turn Doodle off', () => runAction({ label: 'Turn Doodle off for everyone',
+              lines: ['Nobody can send a new Doodle until it is turned on again. Doodles already sent stay.', 'KidoFool, its Draw rounds included, is not affected. Older app versions still show the button and say "Couldn\'t send".'],
+              danger: true, after: () => route(), run: () => rpc('admin_set_doodles_enabled', { p_on: false }) }))
+          : actBtn('Turn Doodle on', () => runAction({ label: 'Turn Doodle on for everyone', after: () => route(),
+              run: () => rpc('admin_set_doodles_enabled', { p_on: true }) }))));
       const b = await rpc('admin_app_builds');
       root.append(el('h3', { text: 'App versions' }), listTable(b.summary || [], { empty: 'No builds reported.' }),
         el('div', { class: 'muted', text: (b.not_reported ?? '?') + ' accounts never reported a build.' }));
