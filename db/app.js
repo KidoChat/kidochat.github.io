@@ -307,6 +307,7 @@
   // revealed value on show past the idle time (outside review of 22 Nov 2026, #11). The sign-in kept in this tab
   // goes next, whatever the server answers; ending it on the server gets 5 seconds.
   async function signOut(reason) {
+    routeGen++; // a page still loading is not drawn after
     document.querySelectorAll('.overlay').forEach((o) => o.remove());
     state.tables = [];
     renderSignIn(reason);
@@ -416,7 +417,12 @@
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
   window.addEventListener('hashchange', () => { if (state.tables.length) route(); });
 
+  // Moves on at every page opened (and at sign-out): an answer for a page left since is not drawn over the page
+  // now open (outside review of 10 Dec 2026, #13).
+  let routeGen = 0;
+
   async function route() {
+    const gen = ++routeGen;
     const h = location.hash || '#/view/overview';
     document.querySelectorAll('.nav button').forEach((b) => b.classList.toggle('on', b.dataset.hash === h));
     const main = clear(document.getElementById('main'));
@@ -435,6 +441,7 @@
     } catch (e) {
       node = el('div', { class: 'note bad', text: say(e.message) });
     }
+    if (gen !== routeGen) return;
     clear(main).append(node);
   }
 
